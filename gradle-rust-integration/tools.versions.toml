@@ -1,0 +1,89 @@
+# ============================================================================
+# TOOLS VERSION CATALOG (tools.versions.toml)
+# ============================================================================
+# 
+# TEN PLIK ZNAJDUJE SIĘ W: gradle/tools.versions.toml
+# 
+# Oddzielny katalog dla wersji narzędzi systemowych (NDK, CMake, etc.)
+# FlorisBoard używa tego do centralizacji wersji toolchainów.
+# 
+# WAŻNE: Te wersje muszą być zainstalowane w Android Studio:
+#   Tools → SDK Manager → SDK Tools
+# 
+# ============================================================================
+
+[versions]
+# ============================================================================
+# BUILD TOOLS - Narzędzia do budowania APK
+# ============================================================================
+# Build Tools zawierają:
+# - aapt2 (Android Asset Packaging Tool) - pakuje zasoby
+# - zipalign - optymalizuje APK
+# - apksigner - podpisuje APK
+buildTools = "35.0.0"
+
+# ============================================================================
+# CMAKE - System budowania dla kodu natywnego
+# ============================================================================
+# CMake to generator systemów budowania (Makefiles, Ninja, etc.)
+# Android NDK używa CMake do kompilacji C/C++ i orkiestracji Rust
+# 
+# Instalacja: SDK Manager → SDK Tools → CMake
+# 
+# KOMPATYBILNOŚĆ:
+# - CMake 3.22+ wymagane dla nowszych funkcji Android toolchain
+# - CMake 4.x jest najnowszy, ale może mieć problemy z niektórymi projektami
+cmake = "3.22.1"
+
+# ============================================================================
+# JDK - Java Development Kit
+# ============================================================================
+# Android Studio wymaga JDK do:
+# - Kompilacji kodu Kotlin/Java
+# - Uruchamiania Gradle
+# - Generowania bytecode Dalvik/ART
+# 
+# Android Studio 2024+ zawiera wbudowane JDK 17
+jdk = "17"
+
+# ============================================================================
+# NDK - Native Development Kit
+# ============================================================================
+# NDK to toolchain do kompilacji kodu natywnego (C/C++/Rust) na Android
+# 
+# ZAWARTOŚĆ NDK:
+# ├── toolchains/llvm/           ← Kompilatory clang/clang++
+# ├── sources/cxx-stl/           ← Biblioteki C++ (libc++)
+# ├── build/cmake/               ← Toolchain files dla CMake
+# └── sysroot/                   ← Nagłówki systemowe Android
+# 
+# WAŻNE WERSJE:
+# - r25c (25.2.9519653) - stabilna, szeroko wspierana
+# - r26b (26.1.10909125) - nowsza, lepsza obsługa Rust
+# 
+# Instalacja: SDK Manager → SDK Tools → NDK (Side by side)
+# 
+# UWAGA: Wybierz "Show Package Details" aby zobaczyć konkretne wersje
+ndk = "26.1.10909125"
+
+# ============================================================================
+# RUST TOOLCHAIN
+# ============================================================================
+# Wersje Rust używane przez projekt
+# 
+# rustup = wersja managera toolchainów Rust
+# rustToolchain = wersja kompilatora Rust (stable channel)
+# 
+# Aktualizacja: rustup update stable
+rustup = "1.27.1"
+rustToolchain = "1.83.0"
+
+# ============================================================================
+# ANDROID COMMAND LINE TOOLS (opcjonalne)
+# ============================================================================
+# Narzędzia linii poleceń Android SDK
+# Używane w CI/CD do instalacji SDK bez Android Studio
+# 
+# Download: https://developer.android.com/studio#command-line-tools-only
+cmdlineTools = "13114758"
+cmdlineToolsChecksum = "7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee"

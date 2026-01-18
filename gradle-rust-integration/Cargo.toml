@@ -1,0 +1,210 @@
+# ============================================================================
+# Cargo.toml - Manifest projektu Rust
+# ============================================================================
+# 
+# TEN PLIK ZNAJDUJE SIĘ W: lib/native/src/main/rust/Cargo.toml
+# 
+# Cargo.toml to główny plik konfiguracyjny projektu Rust.
+# Odpowiada za:
+# - Metadane pakietu (nazwa, wersja, autorzy)
+# - Zależności (crate'y z crates.io lub lokalne)
+# - Profile kompilacji (debug, release)
+# - Typ wyjściowej biblioteki
+# 
+# ============================================================================
+
+# ============================================================================
+# [package] - Metadane pakietu
+# ============================================================================
+[package]
+# name = unikalna nazwa pakietu
+# Używana przy publikacji na crates.io i jako prefiks dla biblioteki
+# Biblioteka wyjściowa: lib<name>.a lub lib<name>.so
+name = "fl_native_rust"
+
+# version = wersja semantic versioning (MAJOR.MINOR.PATCH)
+# https://semver.org/
+version = "0.1.0"
+
+# edition = wersja języka Rust
+# 2021 = najnowsza stabilna edycja (wprowadza Now nowe funkcje)
+# WAŻNE: Różne edycje mogą mieć różną składnię (np. async w 2018 vs 2015)
+edition = "2021"
+
+# readme = plik README wyświetlany w dokumentacji
+readme = "README.md"
+
+# description = krótki opis pakietu
+description = "Ultra-fast gesture recognition engine for Nintype keyboard - Hybrid Rust-Kotlin architecture"
+
+# documentation = link do dokumentacji (opcjonalny)
+# documentation = "https://docs.rs/fl_native_rust"
+
+# ============================================================================
+# [lib] - Konfiguracja biblioteki
+# ============================================================================
+[lib]
+# name = nazwa biblioteki wyjściowej
+# Może być inna niż nazwa pakietu
+name = "fl_native_rust"
+
+# crate-type = typ wyjściowej biblioteki
+# 
+# DOSTĘPNE TYPY:
+# ┌─────────────┬───────────────┬──────────────────────────────────────────────┐
+# │ Typ         │ Rozszerzenie  │ Opis                                         │
+# ├─────────────┼───────────────┼──────────────────────────────────────────────┤
+# │ lib         │ .rlib         │ Biblioteka Rust (tylko dla Rust)             │
+# │ rlib        │ .rlib         │ Jak wyżej, explicit                          │
+# │ dylib       │ .so/.dll      │ Dynamiczna biblioteka Rust                   │
+# │ cdylib      │ .so/.dll      │ Dynamiczna biblioteka C-compatible           │
+# │ staticlib   │ .a/.lib       │ Statyczna biblioteka C-compatible ← MY       │
+# │ proc-macro  │ .so/.dll      │ Procedural macro                             │
+# └─────────────┴───────────────┴──────────────────────────────────────────────┘
+# 
+# DLA ANDROIDA:
+# - staticlib = Rust jest kompilowany do .a, potem linkowany z C shim do .so
+#               (używane przez FlorisBoard - pełna kontrola nad linkowaniem)
+# - cdylib    = Rust bezpośrednio produkuje .so (prostsze, ale mniej kontroli)
+# 
+# Używamy staticlib bo:
+# 1. CMake zarządza linkowaniem (dodaje android, log, etc.)
+# 2. Łatwiejsze debugowanie problemów linkowania
+# 3. Możemy łączyć z kodem C jeśli potrzebne
+crate-type = ["staticlib", "rlib"]
+
+# ============================================================================
+# [dependencies] - Zależności runtime
+# ============================================================================
+[dependencies]
+# --- JNI - Java Native Interface ---
+# Crate 'jni' pozwala wywoływać funkcje Rust z Javy/Kotlin i vice versa
+# 
+# GŁÓWNE TYPY:
+# - JNIEnv    = środowisko JNI, używane do interakcji z JVM
+# - JClass    = referencja do klasy Java
+# - JObject   = referencja do obiektu Java
+# - jint      = liczba całkowita 32-bit (odpowiada Java int)
+# - jlong     = liczba całkowita 64-bit (odpowiada Java long)
+# - jstring   = string Java (wymaga konwersji do Rust String)
+# 
+# PRZYKŁAD:
+#   #[no_mangle]
+#   pub extern "system" fn Java_com_example_MyClass_myMethod(
+#       env: JNIEnv,        // Środowisko JNI przekazane przez JVM
+#       _class: JClass,     // Klasa z której wywołano metodę
+#       arg: jint           // Argument z Javy
+#   ) -> jint {
+#       arg * 2
+#   }
+# 
+# KONWENCJA NAZW JNI:
+# Java_<pakiet z _ zamiast .>_<klasa>_<metoda>
+# Java_org_florisboard_libnative_RustCore_processGesture
+jni = "0.21.1"
+
+# --- Lokalne moduły ---
+# path = ścieżka względna do lokalnego crate'a
+# rust_core zawiera czystą logikę biznesową (gesture, decoder) bez JNI
+rust_core = { path = "./rust_core" }
+
+# --- Logowanie ---
+# log to fasada logowania, android_logger to backend dla Android Logcat
+log = "0.4"
+
+# --- Parallel processing ---
+# rayon = thread pool dla równoległego przetwarzania gestów
+# crossbeam-channel = szybkie kanały MPSC dla async komunikacji
+rayon = "1.10"
+crossbeam-channel = "0.5"
+
+# --- Android-specific dependencies ---
+# Te zależności są kompilowane TYLKO dla targetów Android
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.14"
+
+
+# --- Dummy crate (z FlorisBoard) ---
+# Przykładowy zewnętrzny crate używany przez oryginalny projekt
+# Możesz to usunąć w swoim projekcie
+# dummy = { path = "../../../../../libnative/dummy" }
+
+# ============================================================================
+# [dependencies] - Przykładowe użyteczne crate'y
+# ============================================================================
+# Odkomentuj jeśli potrzebujesz:
+
+# --- Logowanie ---
+# log = "0.4"              # Fasada logowania
+# android_logger = "0.13"  # Backend dla Android (logcat)
+
+# --- Serializacja ---
+# serde = { version = "1.0", features = ["derive"] }
+# serde_json = "1.0"
+
+# --- Matematyka ---
+# nalgebra = "0.32"        # Algebra liniowa (wektory, macierze)
+
+# --- Obsługa błędów ---
+# thiserror = "1.0"        # Deklaratywne błędy
+# anyhow = "1.0"           # Elastyczna obsługa błędów
+
+# ============================================================================
+# [profile.release] - Optymalizacje dla release build
+# ============================================================================
+[profile.release]
+# opt-level = poziom optymalizacji (0-3, "s", "z")
+# 3 = maksymalna szybkość (może zwiększyć rozmiar)
+# "s" = optymalizuj rozmiar
+# "z" = agresywna optymalizacja rozmiaru
+opt-level = "s"
+
+# lto = Link Time Optimization
+# Optymalizacja podczas linkowania, znacząco zmniejsza rozmiar
+# "thin" = szybszy LTO z większością korzyści
+# true/"fat" = pełny LTO, wolniejszy ale bardziej agresywny
+lto = "thin"
+
+# codegen-units = ile równoległych jednostek kompilacji
+# 1 = lepsza optymalizacja kosztem dłuższego czasu kompilacji
+# Dla release warto ustawić 1
+codegen-units = 1
+
+# panic = strategia obsługi panic!()
+# "abort" = natychmiast zakończ proces (mniejszy rozmiar, szybsze)
+# "unwind" = odwijanie stosu (możliwy catch_unwind)
+# Na Android "abort" jest preferowane
+panic = "abort"
+
+# strip = usuwanie symboli debug
+# true/"debuginfo" = usuń symbole debug
+# "symbols" = usuń wszystkie symbole (najmniejszy rozmiar)
+strip = "debuginfo"
+
+# ============================================================================
+# [profile.dev] - Ustawienia dla debug build
+# ============================================================================
+[profile.dev]
+# Szybsza kompilacja kosztem optymalizacji
+opt-level = 0
+
+# Pełne informacje debug dla debuggera
+debug = true
+
+# Overflow checks (wykrywanie przepełnienia liczb)
+overflow-checks = true
+
+# ============================================================================
+# [dev-dependencies] - Zależności tylko dla testów i benchmarków
+# ============================================================================
+[dev-dependencies]
+# Criterion - framework do mikrobenchmarków
+# Generuje statystyki, wykresy, porównania z poprzednimi run'ami
+criterion = { version = "0.5", features = ["html_reports"] }
+
+# ============================================================================
+# [[bench]] - Konfiguracja benchmarków
+# ============================================================================
+[[bench]]
+name = "performance"
+harness = false  # Wyłącz domyślny harness, używamy criterion

@@ -1,0 +1,112 @@
+# ==============================================================================
+# .gitignore dla Nintype Reborn (Hybrid Rust + Android/Kotlin)
+# ==============================================================================
+
+# ==============================================================================
+# ANDROID / GRADLE
+# ==============================================================================
+
+# Foldery buildów (OGROMNE, regenerowane automatycznie)
+build/
+.gradle/
+.cxx/
+
+# Pliki lokalne (zawierają ścieżki specyficzne dla TWOJEGO komputera)
+local.properties
+
+# Pliki podpisów (NIGDY nie wrzucaj kluczy!)
+*.jks
+*.keystore
+keystore.properties
+
+# Logi Gradle
+gradle-app.setting
+!gradle-wrapper.jar
+
+# Pliki generowane przez Android Studio
+.navigation/
+captures/
+.externalNativeBuild/
+output.json
+
+# ==============================================================================
+# RUST / CARGO
+# ==============================================================================
+
+# Folder kompilacji Rust (regenerowany przez cargo build)
+target/
+
+# Opcjonalnie: Cargo.lock dla bibliotek (dla aplikacji binarnych zostaw!)
+# Cargo.lock
+
+# IntelliJ Rust plugin
+*.rustc_info.json
+
+# Wygenerowane biblioteki natywne (regenerowane podczas buildu)
+jniLibs/
+
+# ==============================================================================
+# IDE — Android Studio / IntelliJ IDEA
+# ==============================================================================
+
+# Folder konfiguracji IDE (personalne ustawienia)
+.idea/
+
+# Poza wyjątkami:
+!.idea/codeStyles/
+!.idea/runConfigurations/
+
+# Pliki workspace
+*.iml
+*.iws
+
+# ==============================================================================
+# SYSTEM OPERACYJNY
+# ==============================================================================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.directory
+
+# ==============================================================================
+# TYMCZASOWE / CACHE
+# ==============================================================================
+
+# Logi
+*.log
+logs/
+
+# Pliki tymczasowe
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Cache NDK
+.cxx/
+
+# ==============================================================================
+# BEZPIECZEŃSTWO — NIGDY NIE WRZUCAJ!
+# ==============================================================================
+
+# Klucze API, tokeny, sekrety
+*.secret
+*.pem
+*.p12
+secrets.properties
+api_keys.xml
+
+# Pliki Firebase
+google-services.json

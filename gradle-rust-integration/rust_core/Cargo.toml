@@ -1,0 +1,79 @@
+# ============================================================================
+# rust_core/Cargo.toml - Manifest podmodułu z logiką biznesową
+# ============================================================================
+#
+# Ten moduł zawiera czystą logikę Rust, bez zależności od JNI.
+# Dzięki temu:
+# 1. Łatwiejsze testowanie jednostkowe
+# 2. Możliwość reużycia na innych platformach (iOS, desktop)
+# 3. Czystsza architektura
+#
+# STRUKTURA:
+#   rust_core/
+#   ├── Cargo.toml      ← TEN PLIK
+#   └── src/
+#       ├── lib.rs      ← Eksporty publiczne
+#       ├── gesture.rs  ← Rozpoznawanie gestów
+#       └── decoder.rs  ← Dekodowanie dual-swipe
+#
+# ============================================================================
+
+[package]
+name = "rust_core"
+version = "0.1.0"
+edition = "2021"
+authors = ["Your Name <your.email@example.com>"]
+description = "Core logic for dual-swipe keyboard input"
+
+# ============================================================================
+# [lib] - Konfiguracja biblioteki
+# ============================================================================
+[lib]
+# Nazwa biblioteki wyjściowej
+name = "rust_core"
+
+# Typ: rlib = Rust library (do użycia przez inne crate'y Rust)
+# NIE używamy staticlib/cdylib tutaj - to robi główny crate fl_native_rust
+crate-type = ["rlib"]
+
+# ============================================================================
+# [dependencies] - Zależności runtime
+# ============================================================================
+[dependencies]
+# --- Logowanie ---
+# log to fasada - pozwala logować bez wiedzy o backendzie
+# Backend (android_logger) jest konfigurowany w głównym crate
+log = "0.4"
+
+# --- Opcjonalne zależności ---
+# Odkomentuj jeśli potrzebujesz:
+
+# Serializacja JSON (konfiguracja, słowniki)
+# serde = { version = "1.0", features = ["derive"] }
+# serde_json = "1.0"
+
+# Algebra liniowa (wektory, interpolacja)
+# nalgebra = "0.32"
+
+# Fast hashing (słowniki, cache)
+# rustc-hash = "1.1"
+
+# ============================================================================
+# [dev-dependencies] - Zależności tylko do testów
+# ============================================================================
+[dev-dependencies]
+# Framework testowy (alternatywa dla wbudowanego #[test])
+# criterion = "0.5"  # Benchmarki
+
+# ============================================================================
+# [features] - Opcjonalne funkcjonalności
+# ============================================================================
+[features]
+# Domyślnie włączone funkcje
+default = []
+
+# Tryb debug z dodatkowymi logami
+debug_traces = []
+
+# Obsługa słowników (wymaga serde)
+# dictionary = ["serde", "serde_json"]

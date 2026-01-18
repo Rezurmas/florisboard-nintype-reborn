@@ -1,0 +1,123 @@
+# ============================================================================
+# GRADLE VERSION CATALOG (libs.versions.toml)
+# ============================================================================
+# 
+# TEN PLIK ZNAJDUJE SIĘ W: gradle/libs.versions.toml
+# 
+# Version Catalog to nowszy sposób zarządzania zależnościami w Gradle.
+# Zamiast pisać wersje ręcznie w każdym build.gradle.kts:
+#   implementation("com.example:lib:1.2.3")
+# 
+# Używamy aliasów:
+#   implementation(libs.example.lib)
+# 
+# ZALETY:
+# - Jedna lokalizacja wszystkich wersji
+# - Auto-complete w IDE
+# - Łatwiejsze aktualizacje
+# - Type-safe accessory (Gradle generuje kod Kotlin)
+# 
+# ============================================================================
+
+# ============================================================================
+# [versions] - Definicje wersji do reużycia
+# ============================================================================
+[versions]
+# --- ANDROID GRADLE PLUGIN ---
+# AGP to wtyczka integrująca Gradle z Android SDK
+# Wersja AGP musi być zgodna z wersją Android Studio i Gradle
+agp = "8.7.3"
+
+# --- KOTLIN ---
+# Wszystkie pluginy Kotlin powinny mieć tę samą wersję
+kotlin = "2.1.0"
+
+# --- ANDROIDX (Jetpack) ---
+# Biblioteki wsparcia Android - zapewniają kompatybilność wsteczną
+core-ktx = "1.15.0"
+activity-ktx = "1.9.3"
+activity-compose = "1.9.3"
+
+# --- JETPACK COMPOSE ---
+# Framework deklaratywnego UI
+compose-bom = "2024.12.01"  # Bill of Materials - zarządza wersjami Compose
+
+# --- MOZILLA RUST PLUGIN (OPCJONALNIE) ---
+# Wtyczka do integracji Rust z Gradle
+# Odkomentuj jeśli używasz mozilla-rust-android-gradle
+# rust-android = "0.9.4"
+
+# --- INNE ---
+ksp = "2.1.0-1.0.29"  # Kotlin Symbol Processing
+
+# ============================================================================
+# [libraries] - Definicje bibliotek (dependencies)
+# ============================================================================
+# 
+# Format: <alias> = { group = "...", name = "...", version.ref = "..." }
+# 
+# Użycie w build.gradle.kts:
+#   implementation(libs.androidx.core.ktx)
+# 
+[libraries]
+# --- ANDROIDX ---
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity-ktx" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
+
+# --- COMPOSE BOM ---
+# BOM (Bill of Materials) zarządza wersjami wszystkich bibliotek Compose
+# Używając BOM, nie musisz podawać wersji poszczególnych bibliotek
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
+
+# Biblioteki Compose (wersje zarządzane przez BOM)
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+
+# ============================================================================
+# [plugins] - Definicje wtyczek Gradle
+# ============================================================================
+# 
+# Format: <alias> = { id = "...", version.ref = "..." }
+# 
+# Użycie w build.gradle.kts:
+#   plugins {
+#       alias(libs.plugins.agp.application)
+#   }
+# 
+[plugins]
+# --- ANDROID GRADLE PLUGIN ---
+agp-application = { id = "com.android.application", version.ref = "agp" }
+agp-library = { id = "com.android.library", version.ref = "agp" }
+agp-test = { id = "com.android.test", version.ref = "agp" }
+
+# --- KOTLIN ---
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-plugin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+
+# --- KSP ---
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+
+# --- MOZILLA RUST-ANDROID-GRADLE (OPCJONALNIE) ---
+# Odkomentuj jeśli chcesz użyć wtyczki Mozilla
+# rust-android = { id = "org.mozilla.rust-android-gradle.rust-android", version.ref = "rust-android" }
+
+# ============================================================================
+# [bundles] - Grupy bibliotek (opcjonalne)
+# ============================================================================
+# 
+# Bundles pozwalają zadeklarować grupę bibliotek pod jednym aliasem
+# 
+# Użycie w build.gradle.kts:
+#   implementation(libs.bundles.compose)
+# 
+[bundles]
+compose = [
+    "androidx-compose-ui",
+    "androidx-compose-material3",
+    "androidx-compose-ui-tooling-preview",
+]
